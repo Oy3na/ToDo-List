@@ -1,54 +1,60 @@
-const todoList = JSON.parse(localStorage.getItem('todoList')) || [{ name: 'make dinner',
+const todoList = [{
+  name: 'make dinner',
   date: '2022-12-22'
 }, {
   name: 'wash dishes',
   date: '2022-12-22'
 }];
 
-displayTodoList();
+displayToDoList();
 
-
-function displayTodoList() {
+function displayToDoList() {
   let todoListHTML = '';
 
-  for (let i = 0; i < todoList.length; i++) {
-    const todoObject = todoList[i];
-
-    //const name = todoObject.name;
-    //const date = todoObject.date;
-    const {name, date } = todoObject;
+  todoList.forEach((todoObject, index) => {
+    const { name, date } = todoObject;
     const html = `
-    <div>${name}</div> 
-    <div>${date}</div>
-    <button onclick="
-      todoList.splice(${i}, 1);
-      displayTodoList();
-    " class="delete-todo">Delete</button>
-  `; // generating html using JS
+      <div>${name}</div>
+      <div>${date}</div>
+      <button class="delete-todo js-delete-button">Delete</button> 
+    `;
     todoListHTML += html;
-  }
+  });
 
-  document.querySelector('.js-todo-list').innerHTML = todoListHTML
+  document.querySelector('.js-todo-list')
+    .innerHTML = todoListHTML;
+
+  document.querySelectorAll('.js-delete-button')
+    .forEach((deleteButton, index) => {
+      deleteButton.addEventListener('click', () => {
+        todoList.splice(index, 1);
+        displayToDoList();
+      });
+    });
 }
 
+document.querySelector('.js-add-button')
+  .addEventListener('click', () => {
+    addTodo();
+  });
 
+function addTodo() {
+  const inputElement = document.querySelector('.js-name-input');
+  const name = inputElement.value;
 
-function addTodo () {
-  const inputElement =  document.querySelector('.js-name-input');
-  const name = inputElement.value; // Save the input value to JS
-
-  const dateInputElement = document.querySelector('.js-date'); //puts the date selector into JS
+  const dateInputElement = document.querySelector('.js-date');
   const date = dateInputElement.value;
-  
+
   todoList.push({
     //name: name,
-    //date: date
-    name, //shorthand for propreties with same name and value
+    //date: date,
+    name,
     date
   });
 
   inputElement.value = '';
-  displayTodoList();
+
+  displayToDoList();
 
   saveToStorage();
 }
